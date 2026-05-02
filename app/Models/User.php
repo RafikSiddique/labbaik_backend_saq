@@ -24,6 +24,7 @@ use Laravel\Sanctum\HasApiTokens;
     'streak',
     'daily_goal',
     'last_active_date',
+    'fcm_token',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable

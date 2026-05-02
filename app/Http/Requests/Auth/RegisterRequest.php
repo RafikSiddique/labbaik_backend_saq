@@ -25,6 +25,7 @@ class RegisterRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:255'],
             'pincode' => ['nullable', 'string', 'max:20'],
             'daily_goal' => ['nullable', 'integer', 'min:1', 'max:100000'],
+            'device_name' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
     Route::post('register', [AuthController::class, 'register'])->name('auth.register');
+    Route::post('register/verify-otp', [AuthController::class, 'verifyRegistrationOtp'])->name('auth.register.verify-otp');
     Route::post('login', [AuthController::class, 'login'])->name('auth.login');
 });
 
@@ -26,6 +27,7 @@ Route::prefix('auth')->group(function () {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
+    Route::post('auth/fcm-token', [AuthController::class, 'updateFcmToken'])->name('auth.fcm-token.update');
 
     // User
     Route::get('user', [UserController::class, 'show'])->name('user.show');

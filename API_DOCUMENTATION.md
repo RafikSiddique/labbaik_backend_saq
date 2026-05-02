@@ -85,6 +85,47 @@ Validation:
 | `address` | No | nullable, string, max 255 |
 | `pincode` | No | nullable, string, max 20 |
 | `daily_goal` | No | integer, min 1, max 100000 |
+| `device_name` | No | nullable, string, max 255 |
+
+Success, `200`:
+
+```json
+{
+  "message": "OTP sent successfully.",
+  "otp_token": "plain-registration-otp-token"
+}
+```
+
+This endpoint sends the registration OTP to the provided phone number. The current development/mock OTP is `0303`. The user is not created until the OTP is verified.
+
+Error cases:
+
+- `422` if required fields are missing.
+- `422` if phone or email already exists.
+- `422` if password is shorter than 8 characters or confirmation does not match.
+- `422` if `daily_goal` is outside `1` to `100000`.
+
+### Verify Registration OTP
+
+```http
+POST /auth/register/verify-otp
+```
+
+Request:
+
+```json
+{
+  "otp_token": "plain-registration-otp-token",
+  "otp": "0303"
+}
+```
+
+Validation:
+
+| Field | Required | Rules |
+| --- | --- | --- |
+| `otp_token` | Yes | string |
+| `otp` | Yes | string, exactly 4 characters |
 
 Success, `201`:
 
@@ -112,10 +153,9 @@ Success, `201`:
 
 Error cases:
 
-- `422` if required fields are missing.
-- `422` if phone or email already exists.
-- `422` if password is shorter than 8 characters or confirmation does not match.
-- `422` if `daily_goal` is outside `1` to `100000`.
+- `422` if `otp_token` is invalid or expired.
+- `422` if `otp` is incorrect.
+- `422` if phone or email was registered after OTP was requested but before verification.
 
 ### Login
 
@@ -129,7 +169,8 @@ Request:
 {
   "phone": "9876543210",
   "password": "password123",
-  "device_name": "mobile"
+  "device_name": "mobile",
+  "fcm_token": "firebase-cloud-messaging-token"
 }
 ```
 
@@ -140,6 +181,7 @@ Validation:
 | `phone` | Yes | string, max 20 |
 | `password` | Yes | string |
 | `device_name` | No | nullable, string, max 255 |
+| `fcm_token` | No | nullable, string, max 4096 |
 
 Success, `200`:
 
@@ -157,6 +199,7 @@ Success, `200`:
     "total_count": 0,
     "streak": 0,
     "daily_goal": 100,
+    "fcm_token": "firebase-cloud-messaging-token",
     "last_active_date": null,
     "created_at": "2026-05-02T00:00:00.000000Z",
     "updated_at": "2026-05-02T00:00:00.000000Z"
@@ -192,6 +235,8 @@ Authentication: required.
 
 Request: no body.
 
+This endpoint clears the authenticated user's stored `fcm_token`.
+
 Success, `200`:
 
 ```json
@@ -203,6 +248,57 @@ Success, `200`:
 Error cases:
 
 - `401` if token is missing or invalid.
+
+### Update FCM Token
+
+```http
+POST /auth/fcm-token
+```
+
+Authentication: required.
+
+Request:
+
+```json
+{
+  "fcm_token": "refreshed-firebase-cloud-messaging-token"
+}
+```
+
+Validation:
+
+| Field | Required | Rules |
+| --- | --- | --- |
+| `fcm_token` | Yes | string, max 4096 |
+
+Success, `200`:
+
+```json
+{
+  "message": "FCM token updated successfully.",
+  "user": {
+    "id": 1,
+    "name": "Ali",
+    "phone": "9876543210",
+    "email": "ali@example.com",
+    "address": "Mumbai",
+    "pincode": "400001",
+    "avatar": null,
+    "total_count": 0,
+    "streak": 0,
+    "daily_goal": 100,
+    "fcm_token": "refreshed-firebase-cloud-messaging-token",
+    "last_active_date": null,
+    "created_at": "2026-05-02T00:00:00.000000Z",
+    "updated_at": "2026-05-02T00:00:00.000000Z"
+  }
+}
+```
+
+Error cases:
+
+- `401` if token is missing or invalid.
+- `422` if `fcm_token` is missing or longer than 4096 characters.
 
 ## User
 
@@ -229,6 +325,7 @@ Success, `200`:
     "total_count": 0,
     "streak": 0,
     "daily_goal": 100,
+    "fcm_token": "firebase-cloud-messaging-token",
     "last_active_date": null,
     "created_at": "2026-05-02T00:00:00.000000Z",
     "updated_at": "2026-05-02T00:00:00.000000Z"

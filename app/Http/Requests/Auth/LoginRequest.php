@@ -20,6 +20,7 @@ class LoginRequest extends FormRequest
             'phone' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:255'],
+            'fcm_token' => ['nullable', 'string', 'max:4096'],
         ];
     }
 }
