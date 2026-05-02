@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Http\Requests\Auth\UpdateFcmTokenRequest;
 use App\Http\Requests\Auth\VerifyRegistrationOtpRequest;
 use App\Models\User;
@@ -18,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    private const MOCK_REGISTRATION_OTP = '0303';
+    private const MOCK_OTP = '0303';
 
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -51,7 +53,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($request->input('otp') !== self::MOCK_REGISTRATION_OTP) {
+        if ($request->input('otp') !== self::MOCK_OTP) {
             throw ValidationException::withMessages([
                 'otp' => ['The provided OTP is incorrect.'],
             ]);
@@ -74,6 +76,58 @@ class AuthController extends Controller
             'user' => $user,
             'token' => $token,
         ], 201);
+    }
+
+    public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
+    {
+        $otpToken = Str::random(64);
+
+        Cache::put($this->passwordResetOtpCacheKey($otpToken), [
+            'phone' => $request->input('phone'),
+        ], now()->addMinutes(10));
+
+        return response()->json([
+            'message' => 'OTP sent successfully.',
+            'otp_token' => $otpToken,
+        ]);
+    }
+
+    public function resetPassword(ResetPasswordRequest $request): JsonResponse
+    {
+        $otpToken = $request->input('otp_token');
+        $cacheKey = $this->passwordResetOtpCacheKey($otpToken);
+        $pendingPasswordReset = Cache::get($cacheKey);
+
+        if ($pendingPasswordReset === null) {
+            throw ValidationException::withMessages([
+                'otp_token' => ['The OTP token is invalid or expired.'],
+            ]);
+        }
+
+        if ($request->input('otp') !== self::MOCK_OTP) {
+            throw ValidationException::withMessages([
+                'otp' => ['The provided OTP is incorrect.'],
+            ]);
+        }
+
+        /** @var User|null $user */
+        $user = User::query()->where('phone', $pendingPasswordReset['phone'])->first();
+
+        if ($user === null) {
+            throw ValidationException::withMessages([
+                'otp_token' => ['The OTP token is invalid or expired.'],
+            ]);
+        }
+
+        $user->forceFill([
+            'password' => $request->input('password'),
+        ])->save();
+
+        Cache::forget($cacheKey);
+
+        return response()->json([
+            'message' => 'Password reset successful.',
+        ]);
     }
 
     public function login(LoginRequest $request): JsonResponse
@@ -135,5 +189,10 @@ class AuthController extends Controller
     private function registrationOtpCacheKey(string $otpToken): string
     {
         return "registration_otp:{$otpToken}";
+    }
+
+    private function passwordResetOtpCacheKey(string $otpToken): string
+    {
+        return "password_reset_otp:{$otpToken}";
     }
 }

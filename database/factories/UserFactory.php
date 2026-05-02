@@ -36,6 +36,8 @@ class UserFactory extends Factory
             'total_count' => 0,
             'streak' => 0,
             'daily_goal' => 100,
+            'is_admin' => false,
+            'language_preference' => 'english',
             'remember_token' => Str::random(10),
         ];
     }
@@ -47,6 +49,13 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
         ]);
     }
 }

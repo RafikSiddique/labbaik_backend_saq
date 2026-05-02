@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\User\UpdateLanguagePreferenceRequest;
 use App\Http\Requests\User\UpdateProfileRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -38,6 +39,18 @@ class UserController extends Controller
 
         return response()->json([
             'message' => 'Profile updated.',
+            'user' => $user->fresh(),
+        ]);
+    }
+
+    public function updateLanguagePreference(UpdateLanguagePreferenceRequest $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $user->fill($request->validated())->save();
+
+        return response()->json([
+            'message' => 'Language preference updated.',
             'user' => $user->fresh(),
         ]);
     }

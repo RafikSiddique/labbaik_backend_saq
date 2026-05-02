@@ -23,8 +23,10 @@ use Laravel\Sanctum\HasApiTokens;
     'total_count',
     'streak',
     'daily_goal',
+    'is_admin',
     'last_active_date',
     'fcm_token',
+    'language_preference',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -46,6 +48,7 @@ class User extends Authenticatable
             'total_count' => 'integer',
             'streak' => 'integer',
             'daily_goal' => 'integer',
+            'is_admin' => 'boolean',
         ];
     }
 
@@ -80,5 +83,22 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Challenge::class)
             ->withPivot('progress', 'joined_at');
+    }
+
+    /**
+     * @return BelongsToMany<Competition, $this>
+     */
+    public function competitions(): BelongsToMany
+    {
+        return $this->belongsToMany(Competition::class)
+            ->withPivot('joined_at');
+    }
+
+    /**
+     * @return HasMany<CompetitionZikarEntry, $this>
+     */
+    public function competitionZikarEntries(): HasMany
+    {
+        return $this->hasMany(CompetitionZikarEntry::class);
     }
 }

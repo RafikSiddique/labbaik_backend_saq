@@ -38,6 +38,7 @@ class UpdateProfileRequest extends FormRequest
             'pincode' => ['sometimes', 'nullable', 'string', 'max:20'],
             'avatar' => ['sometimes', 'nullable', 'image', 'max:5120'],
             'daily_goal' => ['sometimes', 'integer', 'min:1', 'max:100000'],
+            'language_preference' => ['sometimes', 'string', Rule::in(['english', 'hindi', 'urdu', 'arabic'])],
         ];
     }
 }
